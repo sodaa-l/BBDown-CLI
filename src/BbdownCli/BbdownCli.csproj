@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>bbdown-cli</AssemblyName>
+    <RootNamespace>BbdownCli</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Standalone Bilibili download CLI with exact stream selection and headless JSON contract</Description>
+    <Authors>bbdown-cli contributors</Authors>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StripSymbols>true</StripSymbols>
+    <IlcOptimizationPreference>Speed</IlcOptimizationPreference>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\third_party\bbdownnext\BBDown.Core\BBDown.Core.csproj" />
+    <PackageReference Include="QRCoder" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\skill-data\core\SKILL.md" LogicalName="BbdownCli.SkillData.core.SKILL.md" />
+    <EmbeddedResource Include="..\..\skill-data\core\references\*.md" LogicalName="BbdownCli.SkillData.core.references.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BbdownCli.Tests" />
+  </ItemGroup>
+</Project>

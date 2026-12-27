@@ -1,0 +1,3 @@
+Before making changes, read `docs/DEVELOPMENT.md` (architecture, module map, conventions, known pitfalls) and its "决策索引" table. Design decisions are documented per-number in `docs/decisions/NN-slug.md` — open the ones covering what you are about to touch.
+
+When changing CLI commands, flags, JSON output contracts, or exit codes, also update the embedded agent guide in `skill-data/core/` (`bbdown-cli skills get core`) so it stays in sync with the binary.

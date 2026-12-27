@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - main
+      - 'feat/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: build-and-test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore
+        run: dotnet restore src/BbdownCli/BbdownCli.csproj
+
+      - name: Build
+        run: dotnet build src/BbdownCli/BbdownCli.csproj -c Release --no-restore
+
+      - name: Test
+        run: dotnet test --project tests/BbdownCli.Tests/BbdownCli.Tests.csproj -c Release
+
+  publish-single-file:
+    name: publish win-x64 single-file (not released)
+    needs: test
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build self-contained single-file artifact
+        shell: pwsh
+        run: ./scripts/build-release.ps1 -Runtime win-x64 -Zip
+
+      - name: Smoke test --version and embedded skills
+        shell: pwsh
+        run: |
+          $exe = './artifacts/win-x64/bbdown-cli.exe'
+          $version = & $exe --version
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^bbdown-cli \d+\.\d+\.\d+$') {
+            throw "--version smoke test failed: $version"
+          }
+          $skills = & $exe skills list
+          if ($LASTEXITCODE -ne 0 -or $skills -notmatch '^core\s') {
+            throw "skills list smoke test failed: $skills"
+          }
+          & $exe skills get core --ref json-contract | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "skills get smoke test failed (exit $LASTEXITCODE)"
+          }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: bbdown-cli-win-x64
+          path: |
+            artifacts/win-x64/bbdown-cli.exe
+            artifacts/win-x64/SHA256SUMS.txt
+            artifacts/bbdown-cli-*-win-x64.zip
+          if-no-files-found: error
+
+  # NativeAOT 链接需要 MSVC C++ 生成工具；GitHub windows-latest 通常自带 VS Build Tools，
+  # 但为避免镜像差异阻断 CI，此任务允许失败。发布为手动执行，不在 CI 中自动发布 Release。
+  publish-aot:
+    name: publish win-x64 NativeAOT (optional, not released)
+    needs: test
+    runs-on: windows-latest
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build NativeAOT artifact
+        shell: pwsh
+        run: ./scripts/build-release.ps1 -Runtime win-x64 -Aot
+
+      - name: Smoke test --version and embedded skills
+        shell: pwsh
+        run: |
+          $exe = './artifacts/win-x64/bbdown-cli.exe'
+          $version = & $exe --version
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^bbdown-cli \d+\.\d+\.\d+$') {
+            throw "--version smoke test failed: $version"
+          }
+          $skills = & $exe skills list
+          if ($LASTEXITCODE -ne 0 -or $skills -notmatch '^core\s') {
+            throw "skills list smoke test failed: $skills"
+          }
+          & $exe skills get core --ref json-contract | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "skills get smoke test failed (exit $LASTEXITCODE)"
+          }
+
+      - name: Upload AOT artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: bbdown-cli-win-x64-aot
+          path: |
+            artifacts/win-x64/bbdown-cli.exe
+            artifacts/win-x64/SHA256SUMS.txt
+          if-no-files-found: error

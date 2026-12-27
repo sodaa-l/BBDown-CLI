@@ -1,0 +1,23 @@
+
+using static BBDown.Core.ResourceId;
+
+namespace BBDown.Core.PlayUrl;
+// 收拢 playurl 请求参数，避免在解析各分支间逐层透传 9 个形参
+internal readonly record struct PlayUrlRequest(
+    ResourceId AidOri,
+    string Aid,
+    string Cid,
+    string EpId,
+    ApiType Api,
+    string Encoding,
+    AppConfig Cfg)
+{
+    public bool IsCheese => AidOri is CheeseEp or CheeseSeason;
+
+    public bool IsEpisode => AidOri is Ep or Season;
+
+    public bool IsBangumi => IsCheese || IsEpisode;
+
+    /// <summary>true 时以 fnval=1 请求 DURL/FLV 响应（CLI 精确 DURL 枚举/下载）。</summary>
+    public bool ForceDurl { get; init; }
+}
