@@ -15,8 +15,10 @@
 - `artifacts/win-x64/bbdown-cli.exe`（约 39.74 MB）
 - `artifacts/win-x64/SHA256SUMS.txt`
 - `artifacts/bbdown-cli-0.1.0-win-x64.zip`（约 34.32 MB，含可执行文件与 SHA256SUMS.txt）
-- SHA256：`e4eb16cb8c6e4e73d7089548a390f1f667ded7a2360cf26d205dc7e433f47543`
+- exe SHA256：`e4eb16cb8c6e4e73d7089548a390f1f667ded7a2360cf26d205dc7e433f47543`
+- zip SHA256：`aea4b6a069299fb6eaa860be726836af827bb4ec6ba33dc27efa984cee63607b`
 - 版本：`bbdown-cli 0.1.0`
+- GitHub Release：<https://github.com/sodaa-l/BBDown-CLI/releases/tag/v0.1.0>（tag `v0.1.0`；资产含 exe、zip、`SHA256SUMS.txt`、`bbdown-cli-0.1.0-win-x64.zip.sha256`）
 
 `artifacts/` 已在 `.gitignore` 中，不进入提交。
 
@@ -34,6 +36,13 @@ Ensure you have all the required prerequisites ... Desktop Development for C++ w
 ## 安装
 
 ```powershell
+# Scoop（自建公开 bucket，已实测安装）
+scoop bucket add sodaa-l https://github.com/sodaa-l/scoop-bucket
+scoop install bbdown-cli
+
+# WinGet（PR 审核合并后可用）
+winget install --id sodaa-l.BBDown-CLI -e --source winget
+
 # 可选：复制到 %LOCALAPPDATA%\Programs\bbdown-cli（不改 PATH、不写配置）
 pwsh scripts/install.ps1
 
@@ -42,7 +51,9 @@ Copy-Item artifacts/win-x64/bbdown-cli.exe D:\bin\bbdown-cli.exe
 D:\bin\bbdown-cli.exe --version
 ```
 
-安装目录可只读：程序不会读取或写入安装目录中的 `BBDown.data`、`BBDown.config`、`BBDown.archives`、`qrcode.png`。
+- Scoop bucket：<https://github.com/sodaa-l/scoop-bucket>（`bucket/bbdown-cli.json`，0.1.0 安装冒烟通过 `bbdown-cli --version` → `bbdown-cli 0.1.0`）
+- WinGet manifest：PackageIdentifier `sodaa-l.BBDown-CLI`，已通过本地 `winget validate`，PR <https://github.com/microsoft/winget-pkgs/pull/518955> 待审核合并。
+- 安装目录可只读：程序不会读取或写入安装目录中的 `BBDown.data`、`BBDown.config`、`BBDown.archives`、`qrcode.png`。
 
 ## 实机冒烟记录（artifacts/win-x64/bbdown-cli.exe，v0.1.0）
 

@@ -13,9 +13,24 @@
 
 ## 安装与构建
 
+### 通过 Scoop 安装（自建 bucket）
+
+```powershell
+scoop bucket add sodaa-l https://github.com/sodaa-l/scoop-bucket
+scoop install bbdown-cli
+```
+
+### 通过 WinGet 安装
+
+WinGet 包 `sodaa-l.BBDown-CLI` 已提交至 `microsoft/winget-pkgs`（PR [#518955](https://github.com/microsoft/winget-pkgs/pull/518955)，审核合并后可用）：
+
+```powershell
+winget install --id sodaa-l.BBDown-CLI -e --source winget
+```
+
 ### 直接使用发布产物
 
-发布产物为**自包含单文件**，不需要安装 .NET 运行时；复制到任意目录即可运行，安装目录可只读：
+v0.1.0 发布页：<https://github.com/sodaa-l/BBDown-CLI/releases/tag/v0.1.0>。发布产物为**自包含单文件**，不需要安装 .NET 运行时；复制到任意目录即可运行，安装目录可只读：
 
 ```powershell
 # 构建 win-x64 自包含单文件到 artifacts/win-x64/bbdown-cli.exe，并生成 zip 与 SHA256SUMS.txt
